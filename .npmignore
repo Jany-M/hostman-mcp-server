@@ -1,0 +1,23 @@
+# TypeScript sources
+src/
+
+# Config files
+tsconfig.json
+tsdown.config.ts
+
+# IDE and editor
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Dependency directories
+node_modules/
+
+package-lock.json
