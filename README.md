@@ -4,6 +4,35 @@ MCP server for automating application deployment to Hostman through the Model Co
 
 > **`IMPORTANT`** This project is experimental and may contain unstable functionality. Failures and incomplete features are possible. The server is designed without destructive operations, but it is still recommended to keep an eye on the actions it performs.
 
+## What this fork adds
+
+This is a fork of [hostman-cloud/mcp-server](https://github.com/hostman-cloud/mcp-server). The original can only **create** resources (apps, databases, VPCs, floating IPs, VCS providers). This fork adds monitoring and day-to-day operations, so an assistant can check and run Hostman apps much like the Render MCP:
+
+| Area | What it can do now | Tools |
+|------|--------------------|-------|
+| Apps | List all apps with status, framework, branch and deployed commit; show one app's settings, domains and IP | `list_apps`, `get_app` |
+| Runtime logs | Read an app's logs, last N lines, filtered by text (e.g. `error`) | `get_app_logs` |
+| Deploys | List deploys with status and commit; read the build and start logs of any deploy, including why it failed | `list_deploys`, `get_deploy_logs` |
+| Usage | CPU, RAM, disk and network over the last N hours as a min / avg / max summary with spikes, or the full series | `get_app_statistics` |
+| Databases | List managed database clusters; show one with its networks, users and databases | `list_database_clusters`, `get_database_cluster` |
+| Operations | Redeploy (latest or a given commit), restart, stop a running deploy, change build/start command, branch, auto-deploy and environment variables | `deploy_app`, `restart_app`, `stop_deploy`, `update_app_settings` |
+
+Safety:
+
+- **Read-only by default.** Only tools that read are registered. Everything that changes something (the operations above and the original `create_*` / `add_vcs_provider` tools, which create billed resources) needs `HOSTMAN_ALLOW_WRITES=true`. There are no delete tools.
+- **Correct MCP annotations.** Read tools are marked `readOnlyHint`, restart and stop are marked `destructiveHint`, so clients only ask for confirmation where it matters. (The original marked every tool as a write.)
+- **No secrets in the chat.** `get_app` lists environment variable names only, never values; `get_database_cluster` omits user passwords.
+- **Env changes are merged.** `update_app_settings` sets or removes only the variables you name; the API would otherwise replace the whole set. Values are stored exactly as given.
+
+Fixes to the original:
+
+- The startup message went to stdout, which is the MCP protocol channel and can break clients; it now goes to stderr.
+- API errors show the HTTP status and Hostman's own message instead of only "Request failed with status code 404".
+- `list_apps` reads the branch from `branch`, the field the live API returns (the v1 spec documents `branch_name`).
+- `get_vpcs` was registered but missing from this README.
+
+The `npx @hostman/mcp-server` examples below install the **original** npm package, without these additions. To use this fork, run it from a local checkout: see [Running from a local checkout](#running-from-a-local-checkout).
+
 ## Integration
 
 ### Cursor
