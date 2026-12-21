@@ -52,16 +52,37 @@ claude mcp add hostman -e HOSTMAN_TOKEN=your-api-token -- npx @hostman/mcp-serve
 ### Running from a local checkout
 
 ```bash
+git clone https://github.com/Jany-M/hostman-mcp-server.git && cd hostman-mcp-server
 npm ci && npm run build
-claude mcp add hostman -e HOSTMAN_TOKEN=your-api-token -- node /path/to/mcp-server/dist/index.js
+claude mcp add hostman --scope user -e HOSTMAN_TOKEN=your-api-token -- node /path/to/hostman-mcp-server/dist/index.js
 ```
+
+On Windows, give `node` its full path if the client cannot find it (e.g. `"C:\\Program Files\\nodejs\\node.exe"` in JSON). After pulling changes, run `npm run build` again.
 
 ### Write tools
 
-By default only **read-only** tools are registered (listing apps, logs, deploys, statistics, databases, presets). Tools that create billed resources or change running apps (`create_*`, `add_vcs_provider`, `deploy_app`, `restart_app`, `stop_deploy`, `update_app_settings`) are registered only when the server runs with:
+By default only **read-only** tools are registered (listing apps, logs, deploys, statistics, databases, presets). Tools that create billed resources or change running apps (`create_*`, `add_vcs_provider`, `deploy_app`, `restart_app`, `stop_deploy`, `update_app_settings`) are registered only when the server runs with `HOSTMAN_ALLOW_WRITES=true`.
+
+The tools that make changes stay off. To turn them on later, add `HOSTMAN_ALLOW_WRITES=true`: another `-e` in the CLI command, or another `env` entry in the Desktop config.
+
+Claude Code CLI (remove and add again, since `claude mcp add` does not edit an existing server):
 
 ```bash
-HOSTMAN_ALLOW_WRITES=true
+claude mcp remove hostman --scope user
+claude mcp add hostman --scope user -e HOSTMAN_TOKEN=your-api-token -e HOSTMAN_ALLOW_WRITES=true -- node /path/to/hostman-mcp-server/dist/index.js
+```
+
+Claude Desktop (`claude_desktop_config.json`, then restart the app):
+
+```json
+"hostman": {
+  "command": "node",
+  "args": ["/path/to/hostman-mcp-server/dist/index.js"],
+  "env": {
+    "HOSTMAN_TOKEN": "your-api-token",
+    "HOSTMAN_ALLOW_WRITES": "true"
+  }
+}
 ```
 
 Every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`), so clients can skip confirmation for reads and ask before changes. There are no delete tools.
