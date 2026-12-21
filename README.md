@@ -43,51 +43,134 @@ Or add it to Cursor settings (`.cursor/mcp.json`):
 }
 ```
 
+### Claude Code
+
+```bash
+claude mcp add hostman -e HOSTMAN_TOKEN=your-api-token -- npx @hostman/mcp-server
+```
+
+### Running from a local checkout
+
+```bash
+npm ci && npm run build
+claude mcp add hostman -e HOSTMAN_TOKEN=your-api-token -- node /path/to/mcp-server/dist/index.js
+```
+
+### Write tools
+
+By default only **read-only** tools are registered (listing apps, logs, deploys, statistics, databases, presets). Tools that create billed resources or change running apps (`create_*`, `add_vcs_provider`, `deploy_app`, `restart_app`, `stop_deploy`, `update_app_settings`) are registered only when the server runs with:
+
+```bash
+HOSTMAN_ALLOW_WRITES=true
+```
+
+Every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`), so clients can skip confirmation for reads and ask before changes. There are no delete tools.
+
+Secrets are not returned: `get_app` lists environment variable **names** only, and `get_database_cluster` omits user passwords.
+
 ## Tools
 
-### `create_hostman_app`
+### Monitoring (read-only)
+
+#### `list_apps`
+
+Lists all App Platform applications with ID, status, type, framework, branch and deployed commit.
+
+#### `get_app`
+
+Returns one application's settings and state (status, build/run commands, branch, commit, domains, IP). Environment variables by name only.
+
+#### `get_app_logs`
+
+Returns the application's runtime logs. Optional `tail` (last N lines, default 200) and `grep` (case-insensitive filter).
+
+#### `get_app_statistics`
+
+Returns CPU, RAM, disk and network time series for the last `hours` (default 1).
+
+#### `list_deploys`
+
+Lists an application's deploys, newest first: ID, status, commit, start and end time.
+
+#### `get_deploy_logs`
+
+Returns the build and start logs of a deploy (the newest by default). Optional `deploy_id`, `debug`, `tail`, `grep`.
+
+#### `list_database_clusters`
+
+Lists managed database clusters with ID, type, status and location.
+
+#### `get_database_cluster`
+
+Returns a database cluster with its networks, users (without passwords) and databases.
+
+### Operations (require `HOSTMAN_ALLOW_WRITES=true`)
+
+#### `deploy_app`
+
+Starts a new build and deploy from the app's branch, or from a given `commit_sha`.
+
+#### `restart_app`
+
+Restarts a backend application's container without rebuilding.
+
+#### `stop_deploy`
+
+Stops a running deploy.
+
+#### `update_app_settings`
+
+Changes the build/start command, branch, auto-deploy, or environment variables. `set_envs` and `unset_envs` are merged into the current variables, so other variables are kept. Values are stored exactly as given.
+
+### Provisioning
+
+#### `create_hostman_app`
 
 Creates an application in Hostman with automatic detection of project parameters.
 
-### `add_vcs_provider`
+#### `add_vcs_provider`
 
 Adds a VCS provider for connecting Git repositories.
 
-### `get_vcs_providers`
+#### `get_vcs_providers`
 
 Returns the list of all VCS providers.
 
-### `get_vcs_provider_repositories`
+#### `get_vcs_provider_repositories`
 
 Returns the list of repositories for a given provider.
 
-### `get_vcs_provider_by_repository_url`
+#### `get_vcs_provider_by_repository_url`
 
 Finds a VCS provider by repository URL.
 
-### `get_allowed_presets`
+#### `get_allowed_presets`
 
 Returns the list of available presets for creating an application.
 
-### `get_deploy_settings`
+#### `get_deploy_settings`
 
 Returns default deploy settings for various frameworks.
 
-### `create_floating_ip`
+#### `create_floating_ip`
 
 Creates a new floating IP address in the specified availability zone.
 
-### `create_vpc`
+#### `create_vpc`
 
 Creates a new virtual private cloud (VPC) in the specified availability zone.
 
-### `create_database`
+#### `create_database`
 
 Creates a new database in Hostman with the specified parameters.
 
-### `get_database_presets`
+#### `get_database_presets`
 
 Returns the list of available preset configurations for creating databases.
+
+#### `get_vpcs`
+
+Returns the list of virtual private clouds (VPCs).
 
 ## Prompts
 
@@ -105,4 +188,4 @@ Run the prompts, or simply say something like: "Deploy my app to Hostman" — th
 
 ## Important
 
-After creating an application you must manually configure environment variables in the Hostman control panel, since the chatbot does not have access to your project's `.env` file.
+After creating an application, set its environment variables in the Hostman control panel, or with `update_app_settings` (`set_envs`) when write tools are enabled. The chatbot does not have access to your project's `.env` file.
