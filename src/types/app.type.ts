@@ -11,6 +11,8 @@ export type App = {
   language?: string;
   ip?: string;
   location?: string;
+  /** Returned by the live API (the v1 spec documents branch_name). */
+  branch?: string;
   branch_name?: string;
   commit_sha?: string;
   is_auto_deploy?: boolean;

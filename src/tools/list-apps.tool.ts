@@ -11,7 +11,7 @@ const handler = async () =>
     }
     const rows = apps.map(
       (app) =>
-        `🔹 ${app.name} (ID: ${app.id}) · ${app.status} · ${app.type}/${app.framework ?? "-"} · branch ${app.branch_name ?? "-"} · ${app.commit_sha?.slice(0, 7) ?? "-"}`
+        `🔹 ${app.name} (ID: ${app.id}) · ${app.status} · ${app.type}/${app.framework ?? "-"} · branch ${app.branch ?? app.branch_name ?? "-"} · ${app.commit_sha?.slice(0, 7) ?? "-"}`
     );
     return `📋 Applications (${apps.length}):\n\n${rows.join("\n")}`;
   });
