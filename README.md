@@ -107,7 +107,7 @@ Returns the application's runtime logs. Optional `tail` (last N lines, default 2
 
 #### `get_app_statistics`
 
-Returns CPU, RAM, disk and network time series for the last `hours` (default 1).
+Summarizes CPU, RAM, disk and network usage for the last `hours` (default 1): min / avg / max per metric with the time of the peak, plus readings at least 3× the average. `raw: true` returns the full time series.
 
 #### `list_deploys`
 
